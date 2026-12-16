@@ -21,5 +21,9 @@ export default async function handler(req, res) {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "private, no-store");
   if (cookies(req.headers.cookie)[COOKIE_NAME] !== expected()) return res.status(200).send(login(false));
+  if (new URL(req.url || "/", "http://x").searchParams.get("page") === "linkedin") {
+    try { return res.status(200).send(Buffer.from((await import("./_linkedin.js")).default, "base64").toString("utf8")); }
+    catch { return res.status(503).send("This page isn't available right now."); }
+  }
   return res.status(200).send(Buffer.from(HTML_B64, "base64").toString("utf8"));
 }
